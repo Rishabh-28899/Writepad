@@ -1,8 +1,11 @@
 
 import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import DOMPurify from "dompurify";
+
 import noteContext from "../context_notes/noteContext";
 import NotesItem from "./NotesItem";
+import RichTextEditor from "../RichTextEditor";
 import "./Notes.css";
 
 const Notes = () => {
@@ -22,6 +25,14 @@ const Notes = () => {
 
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
+
+    // SHOW PINNED NOTES FIRST
+    const sortedNotes = [...notes].sort((a, b) => {
+        const aPinned = a.isPinned ?? a.IsPinned ?? false;
+        const bPinned = b.isPinned ?? b.IsPinned ?? false;
+
+        return Number(bPinned) - Number(aPinned);
+    });
 
     // LOAD NOTES
     useEffect(() => {
@@ -49,9 +60,23 @@ const Notes = () => {
     const handleEdit = (note) => {
         setCurrentNote(note);
 
-        setTitle(note.title || "");
-        setDescription(note.description || note.content || "");
-        setTag(note.tag || note.topic || "");
+        setTitle(note.title ?? note.Title ?? "");
+
+        const noteContent =
+            note.description ??
+            note.content ??
+            note.Content ??
+            "";
+
+        // SANITIZE EXISTING HTML BEFORE LOADING EDITOR
+        setDescription(DOMPurify.sanitize(noteContent));
+
+        setTag(
+            note.tag ??
+            note.topic ??
+            note.Topic ??
+            ""
+        );
 
         setError("");
         setShowModal(true);
@@ -63,6 +88,11 @@ const Notes = () => {
 
         setShowModal(false);
         setCurrentNote(null);
+
+        setTitle("");
+        setDescription("");
+        setTag("");
+
         setError("");
     };
 
@@ -77,19 +107,48 @@ const Notes = () => {
             return;
         }
 
+        const noteId =
+            currentNote.noteId ??
+            currentNote.NoteId ??
+            currentNote.id ??
+            currentNote.Id;
+
+        if (!noteId) {
+            setError("Note ID is missing.");
+            return;
+        }
+
+        // CHECK WHETHER RICH TEXT CONTENT IS EMPTY
+        const plainContent = description
+            .replace(/<[^>]*>/g, "")
+            .replace(/&nbsp;/g, " ")
+            .trim();
+
+        if (!plainContent) {
+            setError("Please enter note content.");
+            return;
+        }
+
         try {
             setSaving(true);
             setError("");
 
+            // SANITIZE BEFORE SAVING
+            const safeContent = DOMPurify.sanitize(description);
+
             await updateNote(
-                currentNote.noteId,
+                noteId,
                 title,
-                description,
+                safeContent,
                 tag
             );
 
             setShowModal(false);
             setCurrentNote(null);
+
+            setTitle("");
+            setDescription("");
+            setTag("");
 
         } catch (err) {
             setError(err.message || "Failed to update note.");
@@ -209,9 +268,14 @@ const Notes = () => {
                     </div>
                 ) : (
                     <div className="wp-user-notes-grid">
-                        {notes.map((note) => (
+                        {sortedNotes.map((note) => (
                             <NotesItem
-                                key={note.noteId}
+                                key={
+                                    note.noteId ??
+                                    note.NoteId ??
+                                    note.id ??
+                                    note.Id
+                                }
                                 note={note}
                                 onEdit={handleEdit}
                                 onDelete={handleDelete}
@@ -271,6 +335,7 @@ const Notes = () => {
                                     </div>
                                 )}
 
+                                {/* TITLE */}
                                 <div className="wp-user-field">
                                     <label htmlFor="edit-title">
                                         Title
@@ -287,22 +352,19 @@ const Notes = () => {
                                     />
                                 </div>
 
+                                {/* RICH TEXT EDITOR */}
                                 <div className="wp-user-field">
-                                    <label htmlFor="edit-description">
+                                    <label>
                                         Description
                                     </label>
 
-                                    <textarea
-                                        id="edit-description"
-                                        rows="5"
+                                    <RichTextEditor
                                         value={description}
-                                        onChange={(e) =>
-                                            setDescription(e.target.value)
-                                        }
-                                        required
+                                        onChange={setDescription}
                                     />
                                 </div>
 
+                                {/* TAG */}
                                 <div className="wp-user-field">
                                     <label htmlFor="edit-tag">
                                         Tag
@@ -320,6 +382,7 @@ const Notes = () => {
 
                             </div>
 
+                            {/* MODAL FOOTER */}
                             <div className="wp-user-modal-footer">
 
                                 <button
@@ -353,6 +416,8 @@ const Notes = () => {
 };
 
 export default Notes;
+
+
 
 
 

@@ -9,6 +9,10 @@ const NoteState = (props) => {
 
     const [notes, setNotes] = useState([]);
 
+    // GET NOTE ID (supports different property naming conventions)
+    const getNoteId = (note) =>
+        note.noteId ?? note.NoteId ?? note.id ?? note.Id;
+
     // CLEAR NOTES
     const clearNotes = useCallback(() => {
         setNotes([]);
@@ -98,7 +102,6 @@ const NoteState = (props) => {
                 );
             }
 
-            // Refresh notes after adding
             await getNotes();
 
             await Swal.fire({
@@ -150,7 +153,6 @@ const NoteState = (props) => {
                 );
             }
 
-            // Refresh notes after updating
             await getNotes();
 
             await Swal.fire({
@@ -204,7 +206,6 @@ const NoteState = (props) => {
                 }
             );
 
-            // Handle empty response and JSON response
             let result = null;
 
             if (response.status !== 204) {
@@ -217,14 +218,12 @@ const NoteState = (props) => {
                 );
             }
 
-            // Immediately remove deleted note from frontend state
             setNotes(previousNotes =>
                 previousNotes.filter(note =>
-                    String(note.id ?? note.Id ?? note.noteId ?? note.NoteId) !== String(id)
+                    String(getNoteId(note)) !== String(id)
                 )
             );
 
-            // Synchronize frontend with backend
             await getNotes();
 
             await Swal.fire({
@@ -247,6 +246,88 @@ const NoteState = (props) => {
         }
     };
 
+    // COMMON FUNCTION TO UPDATE PIN / FAVOURITE STATUS
+    const toggleNoteStatus = async (id, action) => {
+        const accessToken = localStorage.getItem("accessToken");
+
+        if (!accessToken) {
+            throw new Error("Please log in before changing note status.");
+        }
+
+        const endpoint =
+            action === "pin"
+                ? "pin"
+                : "favourite";
+
+        try {
+            const response = await apiRequest(
+                `${host}/api/Notes/${id}/${endpoint}`,
+                {
+                    method: "PUT"
+                }
+            );
+
+            const result = await response.json();
+
+            console.log(
+                `${action} API Status:`,
+                response.status
+            );
+
+            console.log(
+                `${action} API Response:`,
+                result
+            );
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message ||
+                    `Unable to update note ${action} status.`
+                );
+            }
+
+            const updatedNote = result.data;
+
+            // Update only the matching note in React state
+            setNotes(previousNotes =>
+                previousNotes.map(note =>
+                    String(getNoteId(note)) === String(id)
+                        ? {
+                            ...note,
+                            ...updatedNote
+                        }
+                        : note
+                )
+            );
+
+            return true;
+
+        } catch (error) {
+            console.error(
+                `Toggle ${action} error:`,
+                error
+            );
+
+            await Swal.fire({
+                title: `Unable to Update ${action}`,
+                text: error.message || "Something went wrong.",
+                icon: "error"
+            });
+
+            throw error;
+        }
+    };
+
+    // TOGGLE PIN
+    const togglePin = async (id) => {
+        return await toggleNoteStatus(id, "pin");
+    };
+
+    // TOGGLE FAVOURITE
+    const toggleFavourite = async (id) => {
+        return await toggleNoteStatus(id, "favourite");
+    };
+
     return (
         <noteContext.Provider
             value={{
@@ -255,6 +336,8 @@ const NoteState = (props) => {
                 addNote,
                 updateNote,
                 deleteNote,
+                togglePin,
+                toggleFavourite,
                 clearNotes
             }}
         >
@@ -264,6 +347,7 @@ const NoteState = (props) => {
 };
 
 export default NoteState;
+
 
 
 

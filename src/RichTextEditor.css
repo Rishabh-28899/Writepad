@@ -1,0 +1,57 @@
+
+.wp-rich-editor {
+	border: 1px solid #ced4da;
+	border-radius: 8px;
+	overflow: hidden;
+	background: #fff;
+}
+
+.wp-editor-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	padding: 10px;
+	border-bottom: 1px solid #ced4da;
+	background: #f8f9fa;
+}
+
+	.wp-editor-toolbar button {
+		border: 1px solid #ced4da;
+		background: white;
+		padding: 6px 10px;
+		border-radius: 5px;
+		cursor: pointer;
+	}
+
+		.wp-editor-toolbar button:hover {
+			background: #e9ecef;
+		}
+
+		.wp-editor-toolbar button.active {
+			background: #0d6efd;
+			color: white;
+			border-color: #0d6efd;
+		}
+
+.wp-rich-editor .tiptap {
+	min-height: 180px;
+	padding: 12px;
+	outline: none;
+}
+
+	.wp-rich-editor .tiptap p {
+		margin-bottom: 10px;
+	}
+
+	.wp-rich-editor .tiptap ul,
+	.wp-rich-editor .tiptap ol {
+		padding-left: 25px;
+	}
+
+	.wp-rich-editor .tiptap h1 {
+		font-size: 1.8rem;
+	}
+
+	.wp-rich-editor .tiptap h2 {
+		font-size: 1.4rem;
+	}

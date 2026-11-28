@@ -1,121 +1,268 @@
 
-/* NOTE CARD */
+/* ===============================
+   NOTE CARD
+================================ */
+
 .wp-note-card {
-	display: flex;
-	flex-direction: column;
-	min-width: 0;
-	min-height: 190px;
-	padding: 19px;
-	background: #ffffff;
-	border: 1px solid #e5eaf1;
-	border-radius: 12px;
-	box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
-	transition: transform 0.2s, box-shadow 0.2s;
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    overflow-wrap: anywhere;
 }
 
-	.wp-note-card:hover {
-		transform: translateY(-3px);
-		box-shadow: 0 8px 22px rgba(15, 23, 42, 0.09);
-	}
+    .wp-note-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
 
-/* CARD HEADER */
+/* PINNED NOTE */
+.wp-note-pinned {
+    border-left: 5px solid #ffc107;
+    background: #fffdf5;
+}
+
+/* ===============================
+   CARD HEADER
+================================ */
+
 .wp-note-card-header {
-	display: flex;
-	justify-content: space-between;
-	align-items: flex-start;
-	gap: 10px;
-	margin-bottom: 17px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
 }
 
 .wp-note-title-area {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
 }
 
 .wp-note-icon {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	flex-shrink: 0;
-	width: 34px;
-	height: 34px;
-	border-radius: 8px;
-	background: #eaf1ff;
-	color: #3478f6;
-	font-size: 19px;
+    font-size: 20px;
+    flex-shrink: 0;
 }
 
 .wp-note-title-area h3 {
-	margin: 0;
-	color: #1e293b;
-	font-size: 15px;
-	font-weight: 600;
-	overflow-wrap: anywhere;
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #212529;
+    overflow-wrap: anywhere;
 }
 
-/* ACTION BUTTONS */
+/* ===============================
+   NOTE ACTION BUTTONS
+================================ */
+
 .wp-note-actions {
-	display: flex;
-	align-items: center;
-	gap: 7px;
-	flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
 }
 
-	.wp-note-actions button {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 31px;
-		height: 31px;
-		padding: 0;
-		border: none;
-		border-radius: 7px;
-		background: #f1f5f9;
-		cursor: pointer;
-		font-size: 14px;
-		transition: background 0.2s;
-	}
+    .wp-note-actions button {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        font-size: 17px;
+        padding: 5px;
+        border-radius: 6px;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
 
+        .wp-note-actions button:hover {
+            background: #f1f3f5;
+            transform: scale(1.1);
+        }
+
+/* PIN */
+.wp-note-pin.active {
+    color: #ffc107;
+}
+
+/* FAVOURITE */
+.wp-note-favourite.active {
+    color: #dc3545;
+}
+
+/* EDIT */
 .wp-note-edit:hover {
-	background: #dbeafe;
+    color: #0d6efd;
 }
 
+/* DELETE */
 .wp-note-delete:hover {
-	background: #fee2e2;
+    color: #dc3545;
 }
 
-/* CARD CONTENT */
+/* ===============================
+   NOTE CONTENT
+================================ */
+
 .wp-note-card-content {
-	flex: 1;
+    color: #495057;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin-bottom: 16px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
-	.wp-note-card-content p {
-		margin: 0;
-		color: #64748b;
-		font-size: 13px;
-		line-height: 1.7;
-		overflow-wrap: anywhere;
-		white-space: pre-wrap;
-	}
+/* RICH TEXT CONTENT */
 
-/* CARD FOOTER */
+.wp-note-rich-content p {
+    margin: 0 0 10px;
+}
+
+    .wp-note-rich-content p:last-child {
+        margin-bottom: 0;
+    }
+
+/* HEADINGS */
+
+.wp-note-rich-content h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 12px 0;
+    line-height: 1.3;
+}
+
+.wp-note-rich-content h2 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin: 10px 0;
+    line-height: 1.4;
+}
+
+.wp-note-rich-content h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 10px 0;
+}
+
+/* LISTS */
+
+.wp-note-rich-content ul,
+.wp-note-rich-content ol {
+    padding-left: 25px;
+    margin: 10px 0;
+}
+
+.wp-note-rich-content ul {
+    list-style-type: disc;
+}
+
+.wp-note-rich-content ol {
+    list-style-type: decimal;
+}
+
+.wp-note-rich-content li {
+    margin-bottom: 5px;
+}
+
+/* LINKS */
+
+.wp-note-rich-content a {
+    color: #0d6efd;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+    .wp-note-rich-content a:hover {
+        color: #0a58ca;
+    }
+
+/* BLOCKQUOTE */
+
+.wp-note-rich-content blockquote {
+    border-left: 4px solid #ced4da;
+    padding-left: 12px;
+    margin: 10px 0;
+    color: #6c757d;
+}
+
+/* TEXT ALIGNMENT */
+
+.wp-note-rich-content [style*="text-align: center"] {
+    text-align: center;
+}
+
+.wp-note-rich-content [style*="text-align: right"] {
+    text-align: right;
+}
+
+.wp-note-rich-content [style*="text-align: justify"] {
+    text-align: justify;
+}
+
+/* ===============================
+   NOTE FOOTER
+================================ */
+
 .wp-note-card-footer {
-	display: flex;
-	align-items: center;
-	margin-top: 20px;
-	padding-top: 13px;
-	border-top: 1px solid #edf0f5;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    border-top: 1px solid #e9ecef;
+    padding-top: 10px;
 }
+
+/* TOPIC TAG */
 
 .wp-note-tag {
-	display: inline-block;
-	padding: 5px 10px;
-	border-radius: 20px;
-	background: #eaf1ff;
-	color: #3478f6;
-	font-size: 11px;
-	font-weight: 600;
-	overflow-wrap: anywhere; 
+    display: inline-block;
+    background: #e9ecef;
+    color: #495057;
+    font-size: 0.8rem;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+/* ===============================
+   RESPONSIVE DESIGN
+================================ */
+
+@media (max-width: 576px) {
+
+    .wp-note-card {
+        padding: 14px;
+    }
+
+    .wp-note-card-header {
+        flex-wrap: wrap;
+    }
+
+    .wp-note-title-area h3 {
+        font-size: 1rem;
+    }
+
+    .wp-note-actions {
+        gap: 3px;
+    }
+
+        .wp-note-actions button {
+            font-size: 15px;
+            padding: 4px;
+        }
+
+    .wp-note-card-content {
+        font-size: 0.9rem;
+    }
+
+    .wp-note-rich-content h1 {
+        font-size: 1.4rem;
+    }
+
+    .wp-note-rich-content h2 {
+        font-size: 1.2rem;
+    }
 }

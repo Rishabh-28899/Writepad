@@ -2,6 +2,7 @@
 import React, { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import noteContext from "../context_notes/noteContext";
+import RichTextEditor from "../RichTextEditor";
 
 const AddNote = () => {
 
@@ -19,26 +20,34 @@ const AddNote = () => {
 
         e.preventDefault();
 
+        // VALIDATE RICH TEXT CONTENT
+        const plainContent = content
+            .replace(/<[^>]*>/g, "")
+            .trim();
+
+        if (!plainContent) {
+            alert("Please enter note content.");
+            return;
+        }
+
         try {
 
             setLoading(true);
 
-            // Save note and refresh notes list
+            // SAVE NOTE
             await addNote(title, content, topic);
 
-            // Clear form
+            // CLEAR FORM
             setTitle("");
             setContent("");
             setTopic("");
 
-            // Navigate to Notes Dashboard
+            // NAVIGATE TO NOTES DASHBOARD
             navigate("/notes", { replace: true });
 
         } catch (error) {
 
             console.error("Error adding note:", error);
-
-            // NoteState already displays the error using SweetAlert
 
         } finally {
 
@@ -77,23 +86,16 @@ const AddNote = () => {
 
                 </div>
 
-                {/* CONTENT */}
+                {/* RICH TEXT CONTENT */}
                 <div className="mb-3">
 
-                    <label
-                        htmlFor="content"
-                        className="form-label"
-                    >
+                    <label className="form-label">
                         Content
                     </label>
 
-                    <textarea
-                        className="form-control"
-                        id="content"
-                        rows="4"
+                    <RichTextEditor
                         value={content}
-                        onChange={(e) => setContent(e.target.value)}
-                        required
+                        onChange={setContent}
                     />
 
                 </div>
