@@ -153,24 +153,24 @@ function Navbar() {
 
                     <ul className="navbar-nav me-auto mb-2 mb-lg-0">
 
+                        {/* HOME */}
+
                         <li className="nav-item">
                             <Link
-                                className={`nav-link ${location.pathname === "/" ? "active" : ""
-                                    }`}
+                                className={`nav-link ${location.pathname === "/" ? "active" : ""}`}
                                 to="/"
                             >
                                 Home
                             </Link>
                         </li>
 
+                        {/* USER NAVIGATION */}
+
                         {auth.isLoggedIn && (
                             <>
                                 <li className="nav-item">
                                     <Link
-                                        className={`nav-link ${location.pathname === "/notes"
-                                                ? "active"
-                                                : ""
-                                            }`}
+                                        className={`nav-link ${location.pathname === "/notes" ? "active" : ""}`}
                                         to="/notes"
                                     >
                                         My Notes
@@ -179,26 +179,33 @@ function Navbar() {
 
                                 <li className="nav-item">
                                     <Link
-                                        className={`nav-link ${location.pathname === "/add-note"
-                                                ? "active"
-                                                : ""
-                                            }`}
+                                        className={`nav-link ${location.pathname === "/add-note" ? "active" : ""}`}
                                         to="/add-note"
                                     >
                                         + New Note
                                     </Link>
                                 </li>
+
+                                {/* RECYCLE BIN */}
+
+                                <li className="nav-item">
+                                    <Link
+                                        className={`nav-link ${location.pathname === "/recycle-bin" ? "active" : ""}`}
+                                        to="/recycle-bin"
+                                    >
+                                        Recycle Bin
+                                    </Link>
+                                </li>
                             </>
                         )}
+
+                        {/* ADMIN NAVIGATION */}
 
                         {auth.isLoggedIn && auth.isAdmin && (
                             <>
                                 <li className="nav-item">
                                     <Link
-                                        className={`nav-link ${location.pathname.startsWith("/admin")
-                                                ? "active"
-                                                : ""
-                                            }`}
+                                        className={`nav-link ${location.pathname.startsWith("/admin") ? "active" : ""}`}
                                         to="/admin"
                                     >
                                         Admin Dashboard
@@ -207,10 +214,7 @@ function Navbar() {
 
                                 <li className="nav-item">
                                     <Link
-                                        className={`nav-link ${location.pathname === "/admin/add-user"
-                                                ? "active"
-                                                : ""
-                                            }`}
+                                        className={`nav-link ${location.pathname === "/admin/add-user" ? "active" : ""}`}
                                         to="/admin/add-user"
                                     >
                                         + Add User / Admin
@@ -219,10 +223,11 @@ function Navbar() {
                             </>
                         )}
 
+                        {/* ABOUT */}
+
                         <li className="nav-item">
                             <Link
-                                className={`nav-link ${location.pathname === "/about" ? "active" : ""
-                                    }`}
+                                className={`nav-link ${location.pathname === "/about" ? "active" : ""}`}
                                 to="/about"
                             >
                                 About
@@ -230,6 +235,8 @@ function Navbar() {
                         </li>
 
                     </ul>
+
+                    {/* LOGIN / REGISTER / LOGOUT */}
 
                     <div className="d-flex me-3">
 
@@ -267,4 +274,5 @@ function Navbar() {
 }
 
 export default Navbar;
+
 

@@ -15,6 +15,7 @@ import Register from "./Components/Register.jsx";
 import ProtectedRoute from "./Components/ProtectedRoute.jsx";
 import Admin from "./Components/Admin.jsx";
 import AddUser from "./Components/AddUser.jsx";
+import RecycleBin from "./Components/RecycleBin.jsx";
 
 // Context
 import NoteState from "./context_notes/NoteState";
@@ -64,6 +65,11 @@ function App() {
                                 element={<AddNote />}
                             />
 
+                            <Route
+                                path="/recycle-bin"
+                                element={<RecycleBin />}
+                            />
+
                         </Route>
 
                         {/* ADMIN ROUTES */}
@@ -78,7 +84,7 @@ function App() {
                             />
 
                             <Route
-                                path="/admin/add-user"    
+                                path="/admin/add-user"
                                 element={<AddUser />}
                             />
 
@@ -94,6 +100,7 @@ function App() {
 }
 
 export default App;
+
 
 
 

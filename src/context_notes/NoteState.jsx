@@ -8,14 +8,16 @@ const NoteState = (props) => {
     const host = "https://localhost:7067";
 
     const [notes, setNotes] = useState([]);
+    const [recycleBinNotes, setRecycleBinNotes] = useState([]);
 
-    // GET NOTE ID (supports different property naming conventions)
+    // GET NOTE ID
     const getNoteId = (note) =>
         note.noteId ?? note.NoteId ?? note.id ?? note.Id;
 
     // CLEAR NOTES
     const clearNotes = useCallback(() => {
         setNotes([]);
+        setRecycleBinNotes([]);
     }, []);
 
     // GET NOTES BELONGING TO CURRENT USER
@@ -61,8 +63,6 @@ const NoteState = (props) => {
                 ? result.data
                 : [];
 
-            console.log("Retrieved notes:", noteList);
-
             setNotes(noteList);
 
             return noteList;
@@ -72,6 +72,48 @@ const NoteState = (props) => {
             throw error;
         }
     }, [clearNotes]);
+
+    // GET RECYCLE BIN NOTES
+    const getRecycleBinNotes = useCallback(async () => {
+        const accessToken = localStorage.getItem("accessToken");
+
+        if (!accessToken) {
+            setRecycleBinNotes([]);
+            throw new Error("Please log in to view Recycle Bin.");
+        }
+
+        try {
+            const response = await apiRequest(
+                `${host}/api/Notes/recycle-bin`,
+                {
+                    method: "GET"
+                }
+            );
+
+            const result = await response.json();
+
+            console.log("Recycle Bin API Status:", response.status);
+            console.log("Recycle Bin API Response:", result);
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Unable to retrieve Recycle Bin."
+                );
+            }
+
+            const deletedNotes = Array.isArray(result.data)
+                ? result.data
+                : [];
+
+            setRecycleBinNotes(deletedNotes);
+
+            return deletedNotes;
+
+        } catch (error) {
+            console.error("Get Recycle Bin error:", error);
+            throw error;
+        }
+    }, []);
 
     // ADD NOTE
     const addNote = async (title, content, topic) => {
@@ -175,15 +217,15 @@ const NoteState = (props) => {
         }
     };
 
-    // DELETE NOTE
+    // SOFT DELETE NOTE - MOVE TO RECYCLE BIN
     const deleteNote = async (id) => {
         const confirmation = await Swal.fire({
-            title: "Are you sure?",
-            text: "This note will be deleted permanently.",
+            title: "Move to Recycle Bin?",
+            text: "You can restore this note from the Recycle Bin.",
             icon: "warning",
             showCancelButton: true,
             confirmButtonColor: "#d33",
-            confirmButtonText: "Yes, delete it!",
+            confirmButtonText: "Move to Recycle Bin",
             cancelButtonText: "Cancel"
         });
 
@@ -214,7 +256,7 @@ const NoteState = (props) => {
 
             if (!response.ok || result?.success === false) {
                 throw new Error(
-                    result?.message || "Unable to delete note."
+                    result?.message || "Unable to move note to Recycle Bin."
                 );
             }
 
@@ -227,10 +269,125 @@ const NoteState = (props) => {
             await getNotes();
 
             await Swal.fire({
-                title: "Deleted!",
-                text: "Your note has been deleted.",
+                title: "Moved to Recycle Bin!",
+                text: "Your note can be restored from the Recycle Bin.",
                 icon: "success",
                 confirmButtonText: "OK"
+            });
+
+            return true;
+
+        } catch (error) {
+            await Swal.fire({
+                title: "Unable to Delete Note",
+                text: error.message || "Something went wrong.",
+                icon: "error"
+            });
+
+            throw error;
+        }
+    };
+
+    // RESTORE NOTE FROM RECYCLE BIN
+    const restoreNote = async (id) => {
+        const confirmation = await Swal.fire({
+            title: "Restore this note?",
+            text: "The note will be moved back to your active Notes.",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Yes, restore",
+            cancelButtonText: "Cancel"
+        });
+
+        if (!confirmation.isConfirmed) {
+            return false;
+        }
+
+        try {
+            const response = await apiRequest(
+                `${host}/api/Notes/${id}/restore`,
+                {
+                    method: "PUT"
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Unable to restore note."
+                );
+            }
+
+            setRecycleBinNotes(previousNotes =>
+                previousNotes.filter(note =>
+                    String(getNoteId(note)) !== String(id)
+                )
+            );
+
+            await getNotes();
+
+            await Swal.fire({
+                title: "Note Restored!",
+                text: "Your note is back in your active Notes.",
+                icon: "success"
+            });
+
+            return true;
+
+        } catch (error) {
+            await Swal.fire({
+                title: "Unable to Restore Note",
+                text: error.message || "Something went wrong.",
+                icon: "error"
+            });
+
+            throw error;
+        }
+    };
+
+    // PERMANENTLY DELETE NOTE
+    const permanentDeleteNote = async (id) => {
+        const confirmation = await Swal.fire({
+            title: "Delete permanently?",
+            text: "This note will be permanently removed and cannot be restored.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            confirmButtonText: "Delete Permanently",
+            cancelButtonText: "Cancel"
+        });
+
+        if (!confirmation.isConfirmed) {
+            return false;
+        }
+
+        try {
+            const response = await apiRequest(
+                `${host}/api/Notes/${id}/permanent`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Unable to permanently delete note."
+                );
+            }
+
+            setRecycleBinNotes(previousNotes =>
+                previousNotes.filter(note =>
+                    String(getNoteId(note)) !== String(id)
+                )
+            );
+
+            await Swal.fire({
+                title: "Permanently Deleted!",
+                text: "The note has been permanently removed.",
+                icon: "success"
             });
 
             return true;
@@ -269,15 +426,8 @@ const NoteState = (props) => {
 
             const result = await response.json();
 
-            console.log(
-                `${action} API Status:`,
-                response.status
-            );
-
-            console.log(
-                `${action} API Response:`,
-                result
-            );
+            console.log(`${action} API Status:`, response.status);
+            console.log(`${action} API Response:`, result);
 
             if (!response.ok || !result.success) {
                 throw new Error(
@@ -288,7 +438,6 @@ const NoteState = (props) => {
 
             const updatedNote = result.data;
 
-            // Update only the matching note in React state
             setNotes(previousNotes =>
                 previousNotes.map(note =>
                     String(getNoteId(note)) === String(id)
@@ -303,10 +452,7 @@ const NoteState = (props) => {
             return true;
 
         } catch (error) {
-            console.error(
-                `Toggle ${action} error:`,
-                error
-            );
+            console.error(`Toggle ${action} error:`, error);
 
             await Swal.fire({
                 title: `Unable to Update ${action}`,
@@ -332,10 +478,14 @@ const NoteState = (props) => {
         <noteContext.Provider
             value={{
                 notes,
+                recycleBinNotes,
                 getNotes,
+                getRecycleBinNotes,
                 addNote,
                 updateNote,
                 deleteNote,
+                restoreNote,
+                permanentDeleteNote,
                 togglePin,
                 toggleFavourite,
                 clearNotes
@@ -347,6 +497,7 @@ const NoteState = (props) => {
 };
 
 export default NoteState;
+
 
 
 
