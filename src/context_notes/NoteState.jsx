@@ -4,8 +4,9 @@ import { apiRequest } from "../Services/apiClient";
 import noteContext from "./noteContext";
 import Swal from "sweetalert2";
 
+const HOST = "https://localhost:7067";
+
 const NoteState = (props) => {
-    const host = "https://localhost:7067";
 
     const [notes, setNotes] = useState([]);
     const [recycleBinNotes, setRecycleBinNotes] = useState([]);
@@ -20,8 +21,9 @@ const NoteState = (props) => {
         setRecycleBinNotes([]);
     }, []);
 
-    // GET NOTES BELONGING TO CURRENT USER
+    // GET NOTES
     const getNotes = useCallback(async () => {
+
         const accessToken = localStorage.getItem("accessToken");
 
         if (!accessToken) {
@@ -32,10 +34,8 @@ const NoteState = (props) => {
 
         try {
             const response = await apiRequest(
-                `${host}/api/Notes/all`,
-                {
-                    method: "GET"
-                }
+                `${HOST}/api/Notes/all`,
+                { method: "GET" }
             );
 
             console.log("Get Notes API Status:", response.status);
@@ -71,10 +71,12 @@ const NoteState = (props) => {
             console.error("Get notes error:", error);
             throw error;
         }
+
     }, [clearNotes]);
 
     // GET RECYCLE BIN NOTES
     const getRecycleBinNotes = useCallback(async () => {
+
         const accessToken = localStorage.getItem("accessToken");
 
         if (!accessToken) {
@@ -84,10 +86,8 @@ const NoteState = (props) => {
 
         try {
             const response = await apiRequest(
-                `${host}/api/Notes/recycle-bin`,
-                {
-                    method: "GET"
-                }
+                `${HOST}/api/Notes/recycle-bin`,
+                { method: "GET" }
             );
 
             const result = await response.json();
@@ -113,10 +113,12 @@ const NoteState = (props) => {
             console.error("Get Recycle Bin error:", error);
             throw error;
         }
+
     }, []);
 
     // ADD NOTE
     const addNote = async (title, content, topic) => {
+
         const accessToken = localStorage.getItem("accessToken");
 
         if (!accessToken) {
@@ -125,7 +127,7 @@ const NoteState = (props) => {
 
         try {
             const response = await apiRequest(
-                `${host}/api/Notes`,
+                `${HOST}/api/Notes`,
                 {
                     method: "POST",
                     body: JSON.stringify({
@@ -168,6 +170,7 @@ const NoteState = (props) => {
 
     // UPDATE NOTE
     const updateNote = async (id, title, description, tag) => {
+
         const accessToken = localStorage.getItem("accessToken");
 
         if (!accessToken) {
@@ -176,7 +179,7 @@ const NoteState = (props) => {
 
         try {
             const response = await apiRequest(
-                `${host}/api/Notes/${id}`,
+                `${HOST}/api/Notes/${id}`,
                 {
                     method: "PUT",
                     body: JSON.stringify({
@@ -217,8 +220,9 @@ const NoteState = (props) => {
         }
     };
 
-    // SOFT DELETE NOTE - MOVE TO RECYCLE BIN
+    // SOFT DELETE NOTE
     const deleteNote = async (id) => {
+
         const confirmation = await Swal.fire({
             title: "Move to Recycle Bin?",
             text: "You can restore this note from the Recycle Bin.",
@@ -242,10 +246,8 @@ const NoteState = (props) => {
 
         try {
             const response = await apiRequest(
-                `${host}/api/Notes/${id}`,
-                {
-                    method: "DELETE"
-                }
+                `${HOST}/api/Notes/${id}`,
+                { method: "DELETE" }
             );
 
             let result = null;
@@ -288,8 +290,9 @@ const NoteState = (props) => {
         }
     };
 
-    // RESTORE NOTE FROM RECYCLE BIN
+    // RESTORE NOTE
     const restoreNote = async (id) => {
+
         const confirmation = await Swal.fire({
             title: "Restore this note?",
             text: "The note will be moved back to your active Notes.",
@@ -305,10 +308,8 @@ const NoteState = (props) => {
 
         try {
             const response = await apiRequest(
-                `${host}/api/Notes/${id}/restore`,
-                {
-                    method: "PUT"
-                }
+                `${HOST}/api/Notes/${id}/restore`,
+                { method: "PUT" }
             );
 
             const result = await response.json();
@@ -348,6 +349,7 @@ const NoteState = (props) => {
 
     // PERMANENTLY DELETE NOTE
     const permanentDeleteNote = async (id) => {
+
         const confirmation = await Swal.fire({
             title: "Delete permanently?",
             text: "This note will be permanently removed and cannot be restored.",
@@ -364,10 +366,8 @@ const NoteState = (props) => {
 
         try {
             const response = await apiRequest(
-                `${host}/api/Notes/${id}/permanent`,
-                {
-                    method: "DELETE"
-                }
+                `${HOST}/api/Notes/${id}/permanent`,
+                { method: "DELETE" }
             );
 
             const result = await response.json();
@@ -403,25 +403,21 @@ const NoteState = (props) => {
         }
     };
 
-    // COMMON FUNCTION TO UPDATE PIN / FAVOURITE STATUS
+    // COMMON FUNCTION: PIN / FAVOURITE
     const toggleNoteStatus = async (id, action) => {
+
         const accessToken = localStorage.getItem("accessToken");
 
         if (!accessToken) {
             throw new Error("Please log in before changing note status.");
         }
 
-        const endpoint =
-            action === "pin"
-                ? "pin"
-                : "favourite";
+        const endpoint = action === "pin" ? "pin" : "favourite";
 
         try {
             const response = await apiRequest(
-                `${host}/api/Notes/${id}/${endpoint}`,
-                {
-                    method: "PUT"
-                }
+                `${HOST}/api/Notes/${id}/${endpoint}`,
+                { method: "PUT" }
             );
 
             const result = await response.json();
@@ -441,10 +437,7 @@ const NoteState = (props) => {
             setNotes(previousNotes =>
                 previousNotes.map(note =>
                     String(getNoteId(note)) === String(id)
-                        ? {
-                            ...note,
-                            ...updatedNote
-                        }
+                        ? { ...note, ...updatedNote }
                         : note
                 )
             );
@@ -474,6 +467,149 @@ const NoteState = (props) => {
         return await toggleNoteStatus(id, "favourite");
     };
 
+    // =========================================
+    // FILE ATTACHMENT FUNCTIONS
+    // =========================================
+
+    // GET ATTACHMENTS FOR A NOTE
+    const getAttachments = useCallback(async (noteId) => {
+
+        const accessToken = localStorage.getItem("accessToken");
+
+        if (!accessToken) {
+            throw new Error("Please log in to view attachments.");
+        }
+
+        const response = await apiRequest(
+            `${HOST}/api/Attachments/note/${noteId}`,
+            { method: "GET" }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Unable to retrieve attachments."
+            );
+        }
+
+        return Array.isArray(result.data) ? result.data : [];
+
+    }, []);
+
+    // UPLOAD ATTACHMENT
+    const uploadAttachment = async (noteId, file) => {
+
+        if (!localStorage.getItem("accessToken")) {
+            throw new Error("Please log in before uploading a file.");
+        }
+
+        const formData = new FormData();
+
+        formData.append("file", file);
+
+        const response = await apiRequest(
+            `${HOST}/api/Attachments/${noteId}/upload`,
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Unable to upload attachment."
+            );
+        }
+
+        return result.data;
+    };
+
+    // DOWNLOAD ATTACHMENT
+    const downloadAttachment = async (attachmentId, fileName) => {
+
+        if (!localStorage.getItem("accessToken")) {
+            throw new Error("Please log in before downloading a file.");
+        }
+
+        const response = await apiRequest(
+            `${HOST}/api/Attachments/${attachmentId}/download`,
+            { method: "GET" }
+        );
+
+        if (!response.ok) {
+            const errorResult = await response.json().catch(() => null);
+
+            throw new Error(
+                errorResult?.message || "Unable to download attachment."
+            );
+        }
+
+        // Download response as binary data
+        const blob = await response.blob();
+
+        const downloadUrl = window.URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = downloadUrl;
+        link.download = fileName || "attachment";
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        window.URL.revokeObjectURL(downloadUrl);
+
+        return true;
+    };
+
+    // DELETE ATTACHMENT
+    const deleteAttachment = async (attachmentId) => {
+
+        const confirmation = await Swal.fire({
+            title: "Delete attachment?",
+            text: "This file will be permanently deleted.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            confirmButtonText: "Delete",
+            cancelButtonText: "Cancel"
+        });
+
+        if (!confirmation.isConfirmed) {
+            return false;
+        }
+
+        const response = await apiRequest(
+            `${HOST}/api/Attachments/${attachmentId}`,
+            { method: "DELETE" }
+        );
+
+        let result = null;
+
+        if (response.status !== 204) {
+            result = await response.json().catch(() => null);
+        }
+
+        if (!response.ok || result?.success === false) {
+            throw new Error(
+                result?.message || "Unable to delete attachment."
+            );
+        }
+
+        await Swal.fire({
+            title: "Attachment Deleted!",
+            text: "The file has been deleted successfully.",
+            icon: "success"
+        });
+
+        return true;
+    };
+
     return (
         <noteContext.Provider
             value={{
@@ -488,6 +624,10 @@ const NoteState = (props) => {
                 permanentDeleteNote,
                 togglePin,
                 toggleFavourite,
+                getAttachments,
+                uploadAttachment,
+                downloadAttachment,
+                deleteAttachment,
                 clearNotes
             }}
         >
@@ -497,7 +637,6 @@ const NoteState = (props) => {
 };
 
 export default NoteState;
-
 
 
 
