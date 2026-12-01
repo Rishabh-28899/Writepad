@@ -16,6 +16,7 @@ import ProtectedRoute from "./Components/ProtectedRoute.jsx";
 import Admin from "./Components/Admin.jsx";
 import AddUser from "./Components/AddUser.jsx";
 import RecycleBin from "./Components/RecycleBin.jsx";
+import ActivityHistory from "./Components/ActivityHistory.jsx";
 
 // Context
 import NoteState from "./context_notes/NoteState";
@@ -68,6 +69,11 @@ function App() {
                             <Route
                                 path="/recycle-bin"
                                 element={<RecycleBin />}
+                            />
+
+                            <Route
+                                path="/activity-history"
+                                element={<ActivityHistory />}
                             />
 
                         </Route>

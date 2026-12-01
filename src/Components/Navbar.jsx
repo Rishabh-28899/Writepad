@@ -199,6 +199,19 @@ function Navbar() {
                             </>
                         )}
 
+
+                        {/* ACTIVITY HISTORY */}
+
+                        <li className="nav-item">
+                            <Link
+                                className={`nav-link ${location.pathname === "/activity-history" ? "active" : ""}`}
+                                to="/activity-history"
+                            >
+                                Activity History
+                            </Link>
+                        </li>
+
+
                         {/* ADMIN NAVIGATION */}
 
                         {auth.isLoggedIn && auth.isAdmin && (
